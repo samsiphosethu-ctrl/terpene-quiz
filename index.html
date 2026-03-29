@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Terpene Match</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #ffffff;
+}
+ 
+/* ── Layout ───────────────────────────────────────────────── */
+.quiz-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 20px 24px;
+  box-sizing: border-box;
+}
+ 
+/* ── Header ───────────────────────────────────────────────── */
+.quiz-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.quiz-eyebrow {
+  display: inline-block;
+  background: #1B3A2F;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.quiz-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: #1B3A2F;
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+.quiz-subtitle {
+  font-size: 13px;
+  color: #7A8B82;
+  margin: 0;
+}
+ 
+/* ── Progress ─────────────────────────────────────────────── */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+.progress-dot {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: #E4EDE8;
+  transition: background 0.35s ease;
+}
+.progress-dot.active {
+  background: #1B3A2F;
+}
+ 
+/* ── Steps ────────────────────────────────────────────────── */
+.step {
+  display: none;
+}
+.step.visible {
+  display: block;
+  animation: stepIn 0.3s ease both;
+}
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.step-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9EB0A8;
+  text-align: center;
+  margin: 0 0 8px;
+}
+.question {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1B3A2F;
+  text-align: center;
+  margin: 0 0 18px;
+  line-height: 1.35;
+}
+ 
+/* ── Option Buttons ───────────────────────────────────────── */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 2px solid #E4EDE8;
+  border-radius: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+  box-sizing: border-box;
+}
+.opt:hover {
+  border-color: #1B3A2F;
+  background: #F5F9F7;
+  transform: translateY(-1px);
+}
+.opt:active {
+  transform: scale(0.98);
+}
+.opt-emoji {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.opt-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1B3A2F;
+  line-height: 1.25;
+}
+.opt-desc {
+  font-size: 12px;
+  color: #7A8B82;
+  font-weight: 400;
+  line-height: 1.4;
+}
+ 
+/* ── Result Card ──────────────────────────────────────────── */
+.result-card {
+  border-radius: 16px;
+  padding: 26px 22px 22px;
+  text-align: center;
+}
+.result-card.limonene { background: #FFF8EC; border: 2px solid #F0D898; }
+.result-card.linalool { background: #F3EEFB; border: 2px solid #C9B8E8; }
+.result-card.myrcene  { background: #EDF5EE; border: 2px solid #A8CCAD; }
+ 
+.result-icon   { font-size: 42px; margin-bottom: 10px; }
+.result-badge  {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7A8B82;
+  margin-bottom: 6px;
+}
+.result-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1B3A2F;
+  margin: 0 0 4px;
+  line-height: 1.1;
+}
+.result-scent {
+  font-size: 13px;
+  color: #9EB0A8;
+  font-style: italic;
+  margin: 0 0 14px;
+}
+.result-desc {
+  font-size: 14px;
+  color: #4A5D53;
+  line-height: 1.65;
+  margin: 0 0 20px;
+}
+.result-cta {
+  display: inline-block;
+  background: #1B3A2F;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 13px 28px;
+  border-radius: 24px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.025em;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.result-cta:hover {
+  background: #2d5a3d;
+  transform: translateY(-1px);
+}
+ 
+/* ── Restart ──────────────────────────────────────────────── */
+.restart-btn {
+  display: block;
+  margin: 14px auto 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: #9EB0A8;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+.restart-btn:hover { color: #1B3A2F; }
+ 
+/* ── Disclaimer ───────────────────────────────────────────── */
+.disclaimer {
+  font-size: 10px;
+  color: #B0C4BB;
+  text-align: center;
+  margin-top: 18px;
+  line-height: 1.55;
+}
+</style>
+</head>
+<body>
+ 
+<div class="quiz-wrap">
+ 
+  <div class="quiz-header">
+    <span class="quiz-eyebrow">Terpene Finder</span>
+    <h2 class="quiz-title">Which terpene is right for tonight?</h2>
+    <p class="quiz-subtitle">Two questions. One terpene match.</p>
+  </div>
+ 
+  <div class="progress-wrap">
+    <div class="progress-dot active" id="dot-1"></div>
+    <div class="progress-dot"        id="dot-2"></div>
+  </div>
+ 
+  <!-- Step 1 -->
+  <div class="step visible" id="step-1">
+    <p class="step-label">Question 1 of 2</p>
+    <h3 class="question">When are you planning this?</h3>
+    <div class="options">
+      <button class="opt" onclick="pick(1,'day')">
+        <span class="opt-emoji">☀️</span>
+        <span class="opt-text">
+          <span class="opt-label">Daytime or afternoon</span>
+          <span class="opt-desc">Energy and enthusiasm are welcome</span>
+        </span>
+      </button>
+      <button class="opt" onclick="pick(1,'evening')">
+        <span class="opt-emoji">🌙</span>
+        <span class="opt-text">
+          <span class="opt-label">Evening or night</span>
+          <span class="opt-desc">Winding down, not ramping up</span>
+        </span>
+      </button>
+      <button class="opt" onclick="pick(1,'either')">
+        <span class="opt-emoji">✨</span>
+        <span class="opt-text">
+          <span class="opt-label">Flexible — either works</span>
+          <span class="opt-desc">No strong preference on timing</span>
+        </span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Step 2 -->
+  <div class="step" id="step-2">
+    <p class="step-label">Question 2 of 2</p>
+    <h3 class="question">What experience are you after?</h3>
+    <div class="options">
+      <button class="opt" onclick="pick(2,'presence')">
+        <span class="opt-emoji">⚡</span>
+        <span class="opt-text">
+          <span class="opt-label">Alert and mentally present</span>
+          <span class="opt-desc">Uplifted mood, turned on and tuned in</span>
+        </span>
+      </button>
+      <button class="opt" onclick="pick(2,'warmth')">
+        <span class="opt-emoji">🌿</span>
+        <span class="opt-text">
+          <span class="opt-label">Warm and at ease</span>
+          <span class="opt-desc">Relaxed, grounded, emotionally open</span>
+        </span>
+      </button>
+      <button class="opt" onclick="pick(2,'sensation')">
+        <span class="opt-emoji">💫</span>
+        <span class="opt-text">
+          <span class="opt-label">Deep physical ease</span>
+          <span class="opt-desc">I verify concentrations via COA first</span>
+        </span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Result (populated by JS) -->
+  <div class="step" id="step-result"></div>
+ 
+  <p class="disclaimer">For adults 21+ only. Hemp-derived THC may cause you to fail a drug test. Do not drive or operate heavy machinery after consuming.</p>
+ 
+</div>
+ 
+<script>
+var answers = {};
+ 
+var data = {
+  limonene: {
+    cls:   'limonene',
+    icon:  '🍋',
+    name:  'Limonene',
+    scent: 'Citrus — lemon peel, orange rind, juniper',
+    desc:  'Uplifted, alert, and mentally present. Limonene promotes an enthusiastic, engaged state without a heavy or sedated feeling. A strong choice for daytime moments when you want to feel turned on and tuned in.',
+    cta:   'Explore Kush Mintz',
+    url:   'https://mood.com/product/kush-mintz'
+  },
+  linalool: {
+    cls:   'linalool',
+    icon:  '💜',
+    name:  'Linalool',
+    scent: 'Floral — lavender, coriander, basil',
+    desc:  'Warm, grounded, and physically present. Linalool promotes a calm and open state that brings attention inward. Best for evening encounters where emotional ease and relaxed inhibitions are part of what you are looking for.',
+    cta:   'Explore Cupid\'s Kush',
+    url:   'https://mood.com/product/cupid-s-kush'
+  },
+  myrcene: {
+    cls:   'myrcene',
+    icon:  '🌱',
+    name:  'Myrcene',
+    scent: 'Earthy — hops, mango, lemongrass',
+    desc:  'Deep physical ease and body awareness at low concentrations. Myrcene works best when you can verify the terpene percentage via COA before buying — look for below 0.5% for the most supportive experience.',
+    cta:   'Verify via Mood\'s COAs',
+    url:   'https://mood.com/coas'
+  }
+};
+ 
+function pick(q, val) {
+  answers['q' + q] = val;
+  if (q === 1) {
+    goTo('step-2');
+    setProgress(2);
+  } else {
+    showResult();
+  }
+}
+ 
+function getMatch() {
+  var v = answers.q2;
+  if (v === 'presence') return 'limonene';
+  if (v === 'warmth')   return 'linalool';
+  if (v === 'sensation') return 'myrcene';
+  return answers.q1 === 'evening' ? 'linalool' : 'limonene';
+}
+ 
+function showResult() {
+  var r   = data[getMatch()];
+  var el  = document.getElementById('step-result');
+  el.innerHTML =
+    '<div class="result-card ' + r.cls + '">' +
+      '<div class="result-icon">' + r.icon + '</div>' +
+      '<p class="result-badge">Your terpene match</p>' +
+      '<h3 class="result-name">' + r.name + '</h3>' +
+      '<p class="result-scent">' + r.scent + '</p>' +
+      '<p class="result-desc">' + r.desc + '</p>' +
+      '<a href="' + r.url + '" target="_blank" class="result-cta">' + r.cta + ' &rarr;</a>' +
+    '</div>' +
+    '<button class="restart-btn" onclick="restart()">Start over</button>';
+  goTo('step-result');
+  setProgress(3);
+}
+ 
+function goTo(id) {
+  var all = document.querySelectorAll('.step');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('visible');
+  document.getElementById(id).classList.add('visible');
+  sendHeight();
+}
+ 
+function setProgress(n) {
+  document.getElementById('dot-1').classList.toggle('active', n >= 1);
+  document.getElementById('dot-2').classList.toggle('active', n >= 2);
+}
+ 
+function restart() {
+  answers = {};
+  document.getElementById('step-result').innerHTML = '';
+  setProgress(1);
+  goTo('step-1');
+}
+ 
+/* ── iframe auto-height ─────────────────────────────────── */
+function sendHeight() {
+  var h = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: 'resize', height: h }, '*');
+}
+ 
+window.addEventListener('load',   sendHeight);
+window.addEventListener('resize', sendHeight);
+ 
+if (window.ResizeObserver) {
+  new ResizeObserver(sendHeight).observe(document.body);
+}
+</script>
+ 
+</body>
+</html>
